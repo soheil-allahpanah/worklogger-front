@@ -104,6 +104,27 @@ function shiftMonth(jy: number, jm: number, delta: number): { jy: number; jm: nu
   return { jy: Math.floor(index / 12), jm: (index % 12) + 1 };
 }
 
+/**
+ * Mahak payroll cycle that contains `now` in Asia/Tehran.
+ * The cycle runs from the 20th of one Jalali month through the 19th of the next.
+ * Day 19 or earlier belongs to the cycle that started on the 20th of the previous month.
+ */
+export function mahakCycleRange(now = new Date()): JalaliRange {
+  const { jy, jm, jd } = jalaliPartsFromUtc(tehranCivilUtc(now));
+  if (jd <= 19) {
+    const previous = shiftMonth(jy, jm, -1);
+    return {
+      from: formatJalaliParts(previous.jy, previous.jm, 20),
+      to: formatJalaliParts(jy, jm, 19),
+    };
+  }
+  const next = shiftMonth(jy, jm, 1);
+  return {
+    from: formatJalaliParts(jy, jm, 20),
+    to: formatJalaliParts(next.jy, next.jm, 19),
+  };
+}
+
 export function jalaliRangeFor(preset: DatePreset, now = new Date()): JalaliRange {
   const today = tehranCivilUtc(now);
   if (preset === "today") {

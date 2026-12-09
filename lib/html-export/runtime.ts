@@ -19,10 +19,12 @@ import {
   computeTopTagsByHours,
   formatTotalDuration,
   groupWorklogsByDate,
+  isMahakLastMonth,
   parseSearchQuery,
   queryHasTag,
   toggleTagInSearchQuery,
   withDateRange,
+  withMahakLastMonth,
 } from "@/lib/worklog-utils";
 import type { HtmlExportEntry, HtmlExportPayload } from "./types";
 
@@ -281,6 +283,7 @@ function boot() {
     for (const preset of DATE_PRESETS) {
       quickNodes.push(presetButton(preset, activePreset === preset));
     }
+    quickNodes.push(mahakLastMonthButton(isMahakLastMonth(query)));
     quickNodes.push(el("span", "divider"));
     for (const tag of QUICK_TAGS) {
       quickNodes.push(quickTagButton(tag));
@@ -386,6 +389,15 @@ function boot() {
     }
 
     tableHost.replaceChildren(renderTable(filtered));
+  }
+
+  function mahakLastMonthButton(active: boolean): HTMLButtonElement {
+    const button = el("button", active ? "chip active" : "chip", "Mahak Last Month");
+    button.type = "button";
+    button.dataset.preset = "mahak-last-month";
+    button.setAttribute("aria-pressed", String(active));
+    button.addEventListener("click", () => commit(withMahakLastMonth(query)));
+    return button;
   }
 
   function presetButton(preset: DatePreset, active: boolean): HTMLButtonElement {

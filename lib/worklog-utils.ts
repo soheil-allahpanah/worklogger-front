@@ -1,4 +1,4 @@
-import { todayJalali } from "@/lib/jalali-range";
+import { mahakCycleRange, todayJalali } from "@/lib/jalali-range";
 import type { WorklogSearchCriteria } from "@/src/entities/worklog/filter.schema";
 
 const TAG_REGEX = /#([\w-]+)/g;
@@ -190,6 +190,36 @@ export function withDateRange(query: string, from: string, to: string): string {
   const rest = stripDateTokens(query);
   const range = `${from}..${to}`;
   return rest ? `${range} ${rest}` : range;
+}
+
+const tagTokenPattern = () => new RegExp(String.raw`(^|\s)#[\w-]+(?=\s|$)`, "gi");
+
+function stripTagTokens(query: string): string {
+  return query.replace(tagTokenPattern(), " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Date range of the Mahak cycle that contains `now`, and the tag filter set to mahak.
+ * Description and duration tokens already in the query are kept.
+ */
+export function withMahakLastMonth(query: string, now = new Date()): string {
+  const range = mahakCycleRange(now);
+  const dated = withDateRange(query, range.from, range.to);
+  const rest = stripTagTokens(dated);
+  return rest ? `${rest} #mahak` : "#mahak";
+}
+
+/** True when the query's date range is the current Mahak cycle and its only tag is mahak. */
+export function isMahakLastMonth(query: string, now = new Date()): boolean {
+  const parsed = parseSearchQuery(query);
+  const range = mahakCycleRange(now);
+  const tags = parsed.tags?.in_list ?? [];
+  return (
+    parsed.date?.from === range.from &&
+    parsed.date?.to === range.to &&
+    tags.length === 1 &&
+    tags[0].toLowerCase() === "mahak"
+  );
 }
 
 export function queryHasTag(query: string, tag: string): boolean {

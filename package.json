@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bundle:html-export": "node scripts/bundle-html-export.mjs",
+    "predev": "node scripts/bundle-html-export.mjs",
+    "prebuild": "node scripts/bundle-html-export.mjs",
+    "pretest": "node scripts/bundle-html-export.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -35,8 +39,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "jsdom": "^31.0.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.4"

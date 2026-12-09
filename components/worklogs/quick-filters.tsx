@@ -3,7 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Calendar, Plus, Star, X } from "lucide-react";
 import { useSearchQuery } from "@/components/layout/search-query-provider";
-import { QUICK_FILTER_TAG_STYLES } from "@/lib/tag-colors";
+import { QUICK_FILTER_TAG_STYLES, QUICK_TAGS } from "@/lib/tag-colors";
 import { parseSavedFilters, SAVED_FILTERS_KEY, type SavedFilter } from "@/lib/saved-filters";
 import {
   DATE_PRESET_LABELS,
@@ -20,7 +20,6 @@ import {
   withDateRange,
 } from "@/lib/worklog-utils";
 
-const QUICK_TAGS = ["mahak", "trading", "linux"] as const;
 const SAVED_FILTERS_EVENT = "wl-saved-filters-change";
 
 function subscribeSavedFilters(callback: () => void) {

@@ -355,6 +355,27 @@ export function computeTopTagsByHours(
     .map(([tag, durationSecs]) => ({ tag, durationSecs }));
 }
 
+export function groupWorklogsByDate<T extends { jalaliDate: string; datetime: string }>(
+  worklogs: readonly T[],
+): { label: string; items: T[] }[] {
+  const groups: { label: string; items: T[] }[] = [];
+  const index = new Map<string, { label: string; items: T[] }>();
+
+  for (const worklog of worklogs) {
+    const label = groupLabelForDate(worklog.jalaliDate, worklog.datetime);
+    const existing = index.get(label);
+    if (existing) {
+      existing.items.push(worklog);
+    } else {
+      const group = { label, items: [worklog] };
+      index.set(label, group);
+      groups.push(group);
+    }
+  }
+
+  return groups;
+}
+
 export function groupLabelForDate(jalaliDate: string, datetime: string): string {
   const date = new Date(datetime);
   const today = new Date();

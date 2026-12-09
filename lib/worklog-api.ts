@@ -1,3 +1,4 @@
+import { collectWorklogPages } from "@/lib/worklog-pages";
 import type { FilterWorklogsInput, WorklogSearchCriteria } from "@/src/entities/worklog/filter.schema";
 import type { TagStatsDto } from "@/src/entities/worklog/tag-stats.schema";
 import type { WorklogDto, WorklogPageDto } from "@/src/entities/worklog/worklog.schema";
@@ -36,6 +37,16 @@ export async function fetchTagStats(filter: FilterWorklogsInput): Promise<TagSta
   }
 
   return response.json();
+}
+
+/** Every page of the current filter. The HTML export must not stop at the visible page. */
+export async function fetchEveryWorklog(criteria: WorklogSearchCriteria): Promise<WorklogDto[]> {
+  return collectWorklogPages((page, size) =>
+    fetchWorklogs({
+      ...criteria,
+      paging: { page, size },
+    }),
+  );
 }
 
 export async function fetchAllWorklogItems(criteria: WorklogSearchCriteria): Promise<{

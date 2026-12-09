@@ -13,6 +13,7 @@ import { EditWorklogDialog } from "@/components/worklogs/edit-worklog-dialog";
 import { StatsSummaryCard } from "@/components/worklogs/stats-summary-card";
 import { TagCloudCard } from "@/components/worklogs/tag-cloud-card";
 import { WorklogDetailDialog } from "@/components/worklogs/worklog-detail-dialog";
+import { ExportHtmlButton } from "@/components/worklogs/export-html-button";
 import { ExportWorklogsButton } from "@/components/worklogs/export-worklogs-button";
 import { WorklogFilterBar } from "@/components/worklogs/worklog-filter-bar";
 import { WorklogTable } from "@/components/worklogs/worklog-table";
@@ -162,11 +163,18 @@ export function DashboardClient() {
       <div className="mt-3 space-y-3">
         <WorklogFilterBar
           trailing={
-            <ExportWorklogsButton
-              filter={searchCriteria}
-              disabled={!hydrated || isLoading}
-              onError={(message) => setError(message)}
-            />
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <ExportWorklogsButton
+                filter={searchCriteria}
+                disabled={!hydrated || isLoading}
+                onError={(message) => setError(message)}
+              />
+              <ExportHtmlButton
+                query={debouncedSearch}
+                disabled={!hydrated || isLoading}
+                onError={(message) => setError(message)}
+              />
+            </div>
           }
         />
 

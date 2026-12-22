@@ -18,13 +18,8 @@ import { useSearchQuery } from "@/components/layout/search-query-provider";
 import { useTheme } from "@/components/providers/theme-provider";
 import { hrefWithSearchQuery } from "@/lib/search-query";
 import { cn } from "@/lib/utils";
+import { QUICK_TAGS, SIDEBAR_TAG_COLORS } from "@/lib/tag-colors";
 import { getDisplayName, queryHasTag, toggleTagInSearchQuery } from "@/lib/worklog-utils";
-
-const SIDEBAR_TAGS = [
-  { tag: "mahak", color: "#22c55e" },
-  { tag: "trading", color: "#f59e0b" },
-  { tag: "linux", color: "#3b82f6" },
-] as const;
 
 export function AppSidebar({ loginLabel }: { loginLabel: string }) {
   const pathname = usePathname();
@@ -110,15 +105,15 @@ export function AppSidebar({ loginLabel }: { loginLabel: string }) {
         >
           TAGS
         </p>
-        {SIDEBAR_TAGS.map((item) => {
-          const active = queryHasTag(search, item.tag);
+        {QUICK_TAGS.map((tag) => {
+          const active = queryHasTag(search, tag);
           return (
             <button
-              key={item.tag}
+              key={tag}
               type="button"
-              title={`Filter by #${item.tag}`}
+              title={`Filter by #${tag}`}
               aria-pressed={active}
-              onClick={() => commitSearch(toggleTagInSearchQuery(search, item.tag))}
+              onClick={() => commitSearch(toggleTagInSearchQuery(search, tag))}
               className={cn(
                 "flex items-center gap-2.5 rounded-lg py-1.5 pl-3 text-[13px] text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground",
                 collapsed && "justify-center px-0 pl-0",
@@ -127,10 +122,10 @@ export function AppSidebar({ loginLabel }: { loginLabel: string }) {
             >
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: item.color }}
+                style={{ backgroundColor: SIDEBAR_TAG_COLORS[tag] }}
                 aria-hidden
               />
-              <span className={cn(collapsed && "sr-only")}>{item.tag}</span>
+              <span className={cn(collapsed && "sr-only")}>{tag}</span>
             </button>
           );
         })}

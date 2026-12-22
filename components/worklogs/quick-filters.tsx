@@ -3,7 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Calendar, Plus, Star, X } from "lucide-react";
 import { useSearchQuery } from "@/components/layout/search-query-provider";
-import { QUICK_FILTER_TAG_STYLES } from "@/lib/tag-colors";
+import { QUICK_FILTER_TAG_STYLES, QUICK_TAGS } from "@/lib/tag-colors";
 import { parseSavedFilters, SAVED_FILTERS_KEY, type SavedFilter } from "@/lib/saved-filters";
 import {
   DATE_PRESET_LABELS,
@@ -14,13 +14,14 @@ import {
 } from "@/lib/jalali-range";
 import { cn } from "@/lib/utils";
 import {
+  isMahakLastMonth,
   parseSearchQuery,
   queryHasTag,
   toggleTagInSearchQuery,
   withDateRange,
+  withMahakLastMonth,
 } from "@/lib/worklog-utils";
 
-const QUICK_TAGS = ["mahak", "trading", "linux"] as const;
 const SAVED_FILTERS_EVENT = "wl-saved-filters-change";
 
 function subscribeSavedFilters(callback: () => void) {
@@ -48,6 +49,7 @@ export function QuickFilters() {
   const [name, setName] = useState("");
   const parsed = parseSearchQuery(search);
   const activePreset = matchDatePreset(parsed.date?.from, parsed.date?.to);
+  const mahakLastMonth = isMahakLastMonth(search);
 
   function persist(next: SavedFilter[]) {
     localStorage.setItem(SAVED_FILTERS_KEY, JSON.stringify(next));
@@ -57,6 +59,10 @@ export function QuickFilters() {
   function applyPreset(preset: DatePreset) {
     const range = jalaliRangeFor(preset);
     commitSearch(withDateRange(search, range.from, range.to));
+  }
+
+  function applyMahakLastMonth() {
+    commitSearch(withMahakLastMonth(search));
   }
 
   function saveCurrent(event: React.FormEvent) {
@@ -95,6 +101,20 @@ export function QuickFilters() {
           </button>
         );
       })}
+
+      <button
+        type="button"
+        aria-pressed={mahakLastMonth}
+        onClick={applyMahakLastMonth}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors",
+          mahakLastMonth
+            ? "bg-primary font-semibold text-white"
+            : "border border-border bg-surface font-medium text-foreground hover:bg-surface-elevated",
+        )}
+      >
+        Mahak Last Month
+      </button>
 
       <span className="mx-0.5 hidden h-5 w-px bg-border sm:block" aria-hidden />
 

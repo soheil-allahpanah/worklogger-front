@@ -1,4 +1,4 @@
-import { todayJalali } from "@/lib/jalali-range";
+import { mahakCycleRange, todayJalali } from "@/lib/jalali-range";
 import type { WorklogSearchCriteria } from "@/src/entities/worklog/filter.schema";
 
 const TAG_REGEX = /#([\w-]+)/g;
@@ -192,6 +192,36 @@ export function withDateRange(query: string, from: string, to: string): string {
   return rest ? `${range} ${rest}` : range;
 }
 
+const tagTokenPattern = () => new RegExp(String.raw`(^|\s)#[\w-]+(?=\s|$)`, "gi");
+
+function stripTagTokens(query: string): string {
+  return query.replace(tagTokenPattern(), " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Date range of the Mahak cycle that contains `now`, and the tag filter set to mahak.
+ * Description and duration tokens already in the query are kept.
+ */
+export function withMahakLastMonth(query: string, now = new Date()): string {
+  const range = mahakCycleRange(now);
+  const dated = withDateRange(query, range.from, range.to);
+  const rest = stripTagTokens(dated);
+  return rest ? `${rest} #mahak` : "#mahak";
+}
+
+/** True when the query's date range is the current Mahak cycle and its only tag is mahak. */
+export function isMahakLastMonth(query: string, now = new Date()): boolean {
+  const parsed = parseSearchQuery(query);
+  const range = mahakCycleRange(now);
+  const tags = parsed.tags?.in_list ?? [];
+  return (
+    parsed.date?.from === range.from &&
+    parsed.date?.to === range.to &&
+    tags.length === 1 &&
+    tags[0].toLowerCase() === "mahak"
+  );
+}
+
 export function queryHasTag(query: string, tag: string): boolean {
   const normalized = tag.trim().replace(/^#/, "");
   if (!normalized) return false;
@@ -353,6 +383,27 @@ export function computeTopTagsByHours(
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([tag, durationSecs]) => ({ tag, durationSecs }));
+}
+
+export function groupWorklogsByDate<T extends { jalaliDate: string; datetime: string }>(
+  worklogs: readonly T[],
+): { label: string; items: T[] }[] {
+  const groups: { label: string; items: T[] }[] = [];
+  const index = new Map<string, { label: string; items: T[] }>();
+
+  for (const worklog of worklogs) {
+    const label = groupLabelForDate(worklog.jalaliDate, worklog.datetime);
+    const existing = index.get(label);
+    if (existing) {
+      existing.items.push(worklog);
+    } else {
+      const group = { label, items: [worklog] };
+      index.set(label, group);
+      groups.push(group);
+    }
+  }
+
+  return groups;
 }
 
 export function groupLabelForDate(jalaliDate: string, datetime: string): string {

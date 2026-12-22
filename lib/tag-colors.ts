@@ -1,3 +1,25 @@
+/** Quick-filter chips on the dashboard and in the offline HTML export. */
+export const QUICK_TAGS = ["mahak", "trading", "linux"] as const;
+
+/** Sidebar dot colors. Chip colors stay on the tag palette below. */
+export const SIDEBAR_TAG_COLORS: Record<(typeof QUICK_TAGS)[number], string> = {
+  mahak: "#22c55e",
+  trading: "#f59e0b",
+  linux: "#3b82f6",
+};
+
+export const TAG_COLOR_KEYS = ["teal", "orange", "purple", "pink", "blue", "emerald"] as const;
+
+export type TagColorKey = (typeof TAG_COLOR_KEYS)[number];
+
+export function getTagColorKey(tag: string): TagColorKey {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return TAG_COLOR_KEYS[Math.abs(hash) % TAG_COLOR_KEYS.length];
+}
+
 const TAG_COLORS = [
   {
     bg: "bg-[color-mix(in_srgb,var(--tag-teal)_15%,transparent)]",
@@ -32,12 +54,14 @@ const TAG_COLORS = [
 ];
 
 export function getTagColor(tag: string) {
-  let hash = 0;
-  for (let i = 0; i < tag.length; i++) {
-    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
+  return TAG_COLORS[TAG_COLOR_KEYS.indexOf(getTagColorKey(tag))];
 }
+
+export const QUICK_FILTER_TAG_KEYS: Record<(typeof QUICK_TAGS)[number], TagColorKey> = {
+  mahak: "blue",
+  trading: "pink",
+  linux: "purple",
+};
 
 /** Fixed chip colors from the Figma quick-filter row. */
 export const QUICK_FILTER_TAG_STYLES = {

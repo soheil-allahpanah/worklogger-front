@@ -5,29 +5,8 @@ import { Eye, Pencil, Trash2 } from "lucide-react";
 import { TagBadge } from "@/components/worklogs/tag-badge";
 import { WorklogTablePagination } from "@/components/worklogs/worklog-table-pagination";
 import { Button } from "@/components/ui/button";
-import { groupLabelForDate } from "@/lib/worklog-utils";
+import { groupWorklogsByDate } from "@/lib/worklog-utils";
 import type { WorklogDto } from "@/src/entities/worklog/worklog.schema";
-
-type GroupedWorklogs = {
-  label: string;
-  items: WorklogDto[];
-};
-
-function groupWorklogs(worklogs: WorklogDto[]): GroupedWorklogs[] {
-  const groups = new Map<string, GroupedWorklogs>();
-
-  for (const worklog of worklogs) {
-    const label = groupLabelForDate(worklog.jalaliDate, worklog.datetime);
-    const existing = groups.get(label);
-    if (existing) {
-      existing.items.push(worklog);
-    } else {
-      groups.set(label, { label, items: [worklog] });
-    }
-  }
-
-  return Array.from(groups.values());
-}
 
 export function WorklogTable({
   worklogs,
@@ -56,7 +35,7 @@ export function WorklogTable({
   onDelete: (worklog: WorklogDto) => void;
   onTagClick?: (tag: string) => void;
 }) {
-  const groups = groupWorklogs(worklogs);
+  const groups = groupWorklogsByDate(worklogs);
 
   if (worklogs.length === 0) {
     return (

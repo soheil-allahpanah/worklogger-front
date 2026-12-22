@@ -3,10 +3,12 @@ import { toJalaali } from "jalaali-js";
 import {
   buildHeatmapWeeks,
   jalaliRangeFor,
+  mahakCycleRange,
   matchDatePreset,
   monthSpanLabel,
   previousRange,
   todayJalali,
+  utcFromJalali,
 } from "@/lib/jalali-range";
 
 const noonTehran = (isoDate: string) => new Date(`${isoDate}T08:30:00.000Z`);
@@ -57,6 +59,44 @@ describe("jalali ranges", () => {
     expect(weeks.some((column) => column.some((cell) => cell?.jalali === "1405/08/30"))).toBe(
       true,
     );
+  });
+
+  it("uses the 20th-to-19th Mahak cycle that contains today", () => {
+    expect(mahakCycleRange(utcFromJalali({ jy: 1405, jm: 9, jd: 18 }))).toEqual({
+      from: "1405/08/20",
+      to: "1405/09/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1405, jm: 9, jd: 19 }))).toEqual({
+      from: "1405/08/20",
+      to: "1405/09/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1405, jm: 9, jd: 20 }))).toEqual({
+      from: "1405/09/20",
+      to: "1405/10/19",
+    });
+  });
+
+  it("rolls the Mahak cycle from Esfand into Farvardin", () => {
+    expect(mahakCycleRange(utcFromJalali({ jy: 1405, jm: 1, jd: 18 }))).toEqual({
+      from: "1404/12/20",
+      to: "1405/01/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1405, jm: 1, jd: 19 }))).toEqual({
+      from: "1404/12/20",
+      to: "1405/01/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1404, jm: 12, jd: 20 }))).toEqual({
+      from: "1404/12/20",
+      to: "1405/01/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1404, jm: 12, jd: 29 }))).toEqual({
+      from: "1404/12/20",
+      to: "1405/01/19",
+    });
+    expect(mahakCycleRange(utcFromJalali({ jy: 1404, jm: 12, jd: 19 }))).toEqual({
+      from: "1404/11/20",
+      to: "1404/12/19",
+    });
   });
 
   it("uses an equal-length window for the previous period", () => {
